@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Absensi & Gaji Tukang</title>
+<meta name="claude:search" content="Aplikasi absensi dan penggajian tukang proyek bangunan. Input hadir Senin sampai Sabtu, lembur, kasbon, unit yang dikerjakan, foto bukti dari kamera dengan watermark waktu dan GPS, serta laporan mingguan atau bulanan untuk pimpinan. Tampilan mobile berwarna oranye dan biru tua.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Absensi">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ec;--card:#fff;--ink:#14213d;--mut:#666d7a;--line:#dedad1;--ac:#e8590c;--acd:#b8440a;--ok:#2b8a3e;--warn:#c92a2a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151f;--card:#1a2130;--ink:#eef0f4;--mut:#9aa3b2;--line:#2c3547;--ac:#ff7a33;--acd:#ff9a5c;--ok:#51cf66;--warn:#ff6b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151f;--card:#1a2130;--ink:#eef0f4;--mut:#9aa3b2;--line:#2c3547;--ac:#ff7a33;--acd:#ff9a5c;--ok:#51cf66;--warn:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Barlow Semi Condensed',system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+main{max-width:720px;margin:0 auto;padding:12px}
+h1{font-size:22px;margin:4px 0 10px}h2{font-size:18px;margin:16px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+input,select,button{font:inherit;color:inherit}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+button{border:0;border-radius:8px;padding:11px 14px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+button.ac{background:var(--ac);color:#fff}button.gh{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>button{flex:0 0 auto}
+.mut{color:var(--mut);font-size:14px}.b{font-weight:700}.r{text-align:right}
+.badge{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:1px 8px;margin-left:6px;font-weight:400}
+.days{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:8px 0}
+.day{padding:6px 0;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);line-height:1.2}
+.day small{display:block;color:var(--mut);font-size:12px}.day b{font-size:18px}
+.day.on{border-color:var(--ok)}.day.w{border-color:var(--ac)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:14px 0}nav button.on{color:var(--ac);box-shadow:inset 0 3px var(--ac)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cards .card{margin:0}.cards .v{font-size:22px;font-weight:700}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+.bar{height:10px;background:var(--ac);border-radius:5px;margin-top:3px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:20;align-items:flex-end;justify-content:center}.ov.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:720px;max-height:92%;overflow:auto;border-radius:14px 14px 0 0;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg button{background:var(--bg);color:var(--ink);border:1px solid var(--line)}.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.ph{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ph img{width:100%;border-radius:8px;display:block}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}
+#cam{background:#000;align-items:center}#cam canvas{width:100%;max-height:75%;object-fit:contain}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;z-index:40}
+.hide{display:none}
+@media print{:root:root{--bg:#fff!important;--card:#fff!important;--ink:#000!important;--mut:#444!important;--line:#999!important;--ac:#e8590c!important;color-scheme:light!important}nav,.noprint,button,.ov{display:none!important}body{background:#fff!important;color:#000!important;padding:0!important}.card{border-color:#999;break-inside:avoid}.tw{overflow:visible}.gal img{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<main id="m"></main>
+<nav><button data-t="abs">Absensi</button><button data-t="pek">Pekerja</button><button data-t="uni">Unit</button><button data-t="lap">Laporan</button></nav>
+<div class="ov" id="ov"><div class="sheet" id="sh"></div></div>
+<div class="ov" id="cam"><div style="width:100%;padding:10px"><canvas id="cv"></canvas><div id="cmsg" style="color:#fff;margin:8px 0"></div><div class="row"><button class="ac" id="snap">Ambil foto</button><button class="gh" id="cx" style="color:#fff">Batal</button></div></div></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),H=['Sen','Sel','Rab','Kam','Jum','Sab'],HF=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+let D={w:[],u:[],a:{},p:{},proj:'',l:['Panorama View Banjaran','Puri Permata Ajyad 1','Puri Permata Ajyad 2','Griya Podorejo','Permata Beringin Garden','Griya Sumur Adem','Griya Kandri Indah']};
+const ul=u=>u.l?u.l+' · '+u.n:u.n;
+try{const r=localStorage.getItem('absen1');if(r)D=Object.assign(D,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem('absen1',JSON.stringify(D))}catch(e){toast('Penyimpanan penuh, foto tidak bisa disimpan lagi')}}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2800)}
+const rp=n=>'Rp '+Math.round(n||0).toLocaleString('id-ID');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const monday=d=>{d=new Date(d);d.setDate(d.getDate()-(d.getDay()+6)%7);d.setHours(0,0,0,0);return d};
+const fd=d=>d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+let tab='abs',wk=monday(new Date()),mode='minggu',bulan=iso(new Date()).slice(0,7);
+const key=()=>iso(wk);
+function rec(wid,k){k=k||key();D.a[k]=D.a[k]||{};return D.a[k][wid]=D.a[k][wid]||{u:'',k:0,d:[{},{},{},{},{},{}]}}
+const tarif=w=>+w.lem||(+w.upah/8*1.5);
+function calc(r,w){let h=0,j=0;r.d.forEach(x=>{h+=+x.s||0;j+=+x.ot||0});const up=h*w.upah,le=j*tarif(w);return{h,j,up,le,k:+r.k||0,g:up+le-(+r.k||0)}}
+function go(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));draw()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+function draw(){({abs:vAbs,pek:vPek,uni:vUni,lap:vLap})[tab]();window.scrollTo(0,0)}
+function unitOpts(sel,blank){const o=u=>{const v=ul(u);return `<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(u.n)}</option>`};
+ return `<option value="">${blank}</option>`+D.l.map(l=>{const us=D.u.filter(u=>u.l===l);return us.length?`<optgroup label="${esc(l)}">${us.map(o).join('')}</optgroup>`:''}).join('')+D.u.filter(u=>!D.l.includes(u.l)).map(o).join('')}
+
+/* ABSENSI */
+function vAbs(){
+ const end=new Date(wk);end.setDate(end.getDate()+5);let T={h:0,j:0,k:0,g:0};
+ let h=`<h1>Absensi mingguan</h1><div class="card"><div class="row"><button class="gh" onclick="sw(-7)">‹</button><div class="b" style="text-align:center">${fd(wk)} – ${fd(end)}</div><button class="gh" onclick="sw(7)">›</button></div></div>`;
+ if(!D.w.length)h+=`<div class="card">Belum ada pekerja. Tambahkan dulu di tab Pekerja.</div>`;
+ D.w.forEach(w=>{const r=rec(w.id),c=calc(r,w);T.h+=c.h;T.j+=c.j;T.k+=c.k;T.g+=c.g;
+  h+=`<div class="card"><div class="b">${esc(w.nama)}<span class="badge">${esc(w.jenis)}</span></div>
+  <select onchange="setU('${w.id}',this.value)" style="margin-top:6px">${unitOpts(r.u,'Pilih perumahan / unit')}</select>
+  <div class="days">${r.d.map((x,i)=>`<div class="day ${x.s>0?(x.in?'on':'w'):''}" onclick="openDay('${w.id}',${i})"><small>${H[i]}</small><b>${x.s===undefined?'·':x.s===0.5?'½':x.s}</b><small>${x.ot?x.ot+'j lembur':'&nbsp;'}</small><small>${x.s>0?(x.in?'✔':'⚠'):'&nbsp;'}</small></div>`).join('')}</div>
+  <div class="row"><div><span class="mut">Kasbon (Rp)</span><input type="number" min="0" inputmode="numeric" value="${r.k||''}" onchange="setK('${w.id}',this.value)"></div><div class="r"><span class="mut">Total gaji</span><div class="b" style="font-size:20px;color:var(--ac)">${rp(c.g)}</div></div></div></div>`});
+ if(D.w.length)h+=`<div class="card"><div class="b">Total minggu ini</div><div class="mut">${T.h} hari kerja · ${T.j} jam lembur · kasbon ${rp(T.k)}</div><div class="b" style="font-size:22px">${rp(T.g)}</div></div><button class="gh" style="width:100%" onclick="copyPrev()">Salin unit dari minggu lalu</button>`;
+ $('#m').innerHTML=h}
+function sw(n){wk.setDate(wk.getDate()+n);draw()}
+function setU(id,v){rec(id).u=v;save()}
+function setK(id,v){rec(id).k=Math.max(0,+v||0);save();draw()}
+function copyPrev(){const p=new Date(wk);p.setDate(p.getDate()-7);const pk=iso(p);D.w.forEach(w=>{const o=D.a[pk]&&D.a[pk][w.id];if(o&&o.u)rec(w.id).u=o.u});save();draw();toast('Unit disalin')}
+
+/* SHEET HARI */
+function openDay(id,i){
+ const w=D.w.find(x=>x.id===id),r=rec(id),x=r.d[i],dt=new Date(wk);dt.setDate(dt.getDate()+i);
+ const ph=(k,l)=>x[k]&&D.p[x[k]]?`<div><img src="${D.p[x[k]].img}" onclick="big('${x[k]}')"><div class="mut">${l} ${new Date(D.p[x[k]].t).toLocaleTimeString('id-ID')}</div></div>`:`<button class="ac" onclick="shoot('${id}',${i},'${k}')">Foto ${l}</button>`;
+ $('#sh').innerHTML=`<div class="b" style="font-size:18px">${esc(w.nama)}</div><div class="mut">${HF[i]}, ${fd(dt)}</div>
+ <h2>Kehadiran</h2><div class="seg">${[[1,'Hadir'],[0.5,'Setengah'],[0,'Tidak hadir']].map(([v,l])=>`<button class="${x.s===v?'on':''}" onclick="setS('${id}',${i},${v})">${l}</button>`).join('')}</div>
+ <h2>Lembur (jam)</h2><input type="number" min="0" step="0.5" inputmode="decimal" value="${x.ot||''}" onchange="setO('${id}',${i},this.value)">
+ <h2>Unit hari ini</h2><select onchange="setDU('${id}',${i},this.value)">${unitOpts(x.u||'','Ikuti unit mingguan ('+(r.u||'belum dipilih')+')')}</select>
+ <h2>Foto bukti</h2><div class="ph">${ph('in','Masuk')}${ph('out','Pulang')}</div>
+ <button class="gh" style="width:100%;margin-top:14px" onclick="closeOv()">Selesai</button>`;
+ $('#ov').classList.add('show')}
+function closeOv(){$('#ov').classList.remove('show');draw()}
+$('#ov').onclick=e=>{if(e.target.id==='ov')closeOv()};
+function setS(id,i,v){rec(id).d[i].s=v;save();openDay(id,i)}
+function setO(id,i,v){rec(id).d[i].ot=Math.max(0,+v||0);save()}
+function setDU(id,i,v){rec(id).d[i].u=v;save()}
+function big(pid){const p=D.p[pid];$('#sh').innerHTML=`<img src="${p.img}" style="width:100%;border-radius:8px"><button class="gh" style="width:100%;margin-top:10px" onclick="closeOv()">Tutup</button>`;$('#ov').classList.add('show')}
+
+/* KAMERA + WATERMARK */
+let stream,geo,gid,raf,ctx;
+function stopCam(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());if(gid!=null)navigator.geolocation.clearWatch(gid);stream=geo=gid=null;$('#cam').classList.remove('show')}
+$('#cx').onclick=()=>{stopCam();openDay(ctx.id,ctx.i)};
+async function shoot(id,i,k){
+ const w=D.w.find(x=>x.id===id),r=rec(id),x=r.d[i];ctx={id,i,k};
+ if(!(x.s>0)){toast('Pilih Hadir atau Setengah dulu');return}
+ if(!navigator.geolocation||!navigator.mediaDevices){toast('Browser tidak mendukung kamera/GPS');return}
+ $('#ov').classList.remove('show');$('#cam').classList.add('show');$('#cmsg').textContent='Menunggu kamera dan lokasi…';
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280}},audio:false})}catch(e){stopCam();toast('Izin kamera ditolak. Aktifkan kamera lalu coba lagi.');return}
+ gid=navigator.geolocation.watchPosition(p=>{geo=p.coords;$('#cmsg').textContent='GPS aktif, akurasi ±'+Math.round(geo.accuracy)+' m'},()=>{geo=null;$('#cmsg').textContent='Lokasi tidak aktif. Foto tidak bisa diambil tanpa GPS.'},{enableHighAccuracy:true,maximumAge:5000});
+ const v=document.createElement('video');v.srcObject=stream;v.playsInline=true;v.muted=true;await v.play();
+ const c=$('#cv'),W=Math.min(720,v.videoWidth||720),Ht=Math.round(W*(v.videoHeight||540)/(v.videoWidth||720));c.width=W;c.height=Ht;const g=c.getContext('2d');
+ const dt=new Date(wk);dt.setDate(dt.getDate()+i);
+ const lines=()=>{const n=new Date();return [w.nama+' ('+w.jenis+') · '+(k==='in'?'MASUK':'PULANG'),'Unit: '+(x.u||r.u||'-')+(D.proj?' · '+D.proj:''),HF[(n.getDay()+6)%7]+', '+fd(n)+' '+n.toLocaleTimeString('id-ID'),geo?'GPS '+geo.latitude.toFixed(5)+', '+geo.longitude.toFixed(5)+' (±'+Math.round(geo.accuracy)+' m)':'GPS belum aktif']};
+ const loop=()=>{g.drawImage(v,0,0,W,Ht);const L=lines(),fs=Math.max(13,Math.round(W/38)),bh=L.length*(fs+5)+12;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,Ht-bh,W,bh);g.fillStyle='#fff';g.font='600 '+fs+'px sans-serif';L.forEach((t,j)=>g.fillText(t,10,Ht-bh+fs+6+j*(fs+5)));raf=requestAnimationFrame(loop)};loop();
+ $('#snap').onclick=()=>{if(!geo){toast('Lokasi belum aktif, foto tidak bisa disimpan');return}
+  const pid=uid(),img=c.toDataURL('image/jpeg',.6);D.p[pid]={img,t:Date.now(),lat:geo.latitude,lng:geo.longitude,nama:w.nama,unit:x.u||r.u||'-',day:iso(dt)};x[k]=pid;save();stopCam();toast('Foto tersimpan');openDay(id,i)}}
+
+/* PEKERJA */
+function vPek(){
+ $('#m').innerHTML=`<h1>Pekerja</h1><div class="card"><input id="pn" placeholder="Nama pekerja"><div class="row" style="margin-top:8px"><select id="pj"><option>Tukang</option><option>Kenek</option><option>Tenaga Lainnya</option></select><input id="pu" type="number" min="0" inputmode="numeric" placeholder="Upah harian (Rp)"></div><input id="pl" type="number" min="0" inputmode="numeric" placeholder="Tarif lembur per jam (kosong = otomatis)" style="margin-top:8px"><button class="ac" style="width:100%;margin-top:8px" onclick="addW()">Tambah pekerja</button></div>`+
+ D.w.map(w=>`<div class="card"><div class="row"><div><span class="b">${esc(w.nama)}</span><span class="badge">${esc(w.jenis)}</span><div class="mut">${rp(w.upah)}/hari · lembur ${rp(tarif(w))}/jam</div></div><button class="gh" onclick="delW('${w.id}')">Hapus</button></div></div>`).join('')}
+function addW(){const n=$('#pn').value.trim(),u=+$('#pu').value;if(!n)return toast('Nama tidak boleh kosong');if(!(u>0))return toast('Isi upah harian');D.w.push({id:uid(),nama:n,jenis:$('#pj').value,upah:u,lem:+$('#pl').value||0});save();vPek()}
+function delW(id){if(confirm('Hapus pekerja ini?')){D.w=D.w.filter(w=>w.id!==id);save();vPek()}}
+
+/* UNIT */
+function vUni(){
+ $('#m').innerHTML=`<h1>Perumahan & unit</h1><div class="card"><span class="mut">Nama proyek (tampil di watermark dan laporan)</span><input value="${esc(D.proj)}" onchange="D.proj=this.value;save()"></div>
+ <div class="card"><div class="b">1. Tambah lokasi perumahan</div><div class="row" style="margin-top:8px"><input id="ln" placeholder="Nama perumahan"><button class="ac" onclick="addL()">Tambah</button></div></div>
+ <div class="card"><div class="b">2. Tambah unit</div><select id="lp" style="margin-top:8px">${D.l.map(l=>`<option>${esc(l)}</option>`).join('')}</select><input id="un" placeholder="Nomor unit, pisah koma: A1, A2, A3" style="margin-top:8px"><button class="ac" style="width:100%;margin-top:8px" onclick="addU()">Tambah unit</button></div>`+
+ D.l.map(l=>{const us=D.u.filter(u=>u.l===l);return `<div class="card"><div class="row"><span class="b">${esc(l)}</span><button class="gh" style="flex:0" onclick="delL(${D.l.indexOf(l)})">Hapus</button></div><div class="mut" style="margin-top:6px">${us.length?us.map(u=>`<span class="badge" style="margin:0 4px 4px 0;display:inline-block;font-size:14px" onclick="delU('${u.id}')">${esc(u.n)} ✕</span>`).join(''):'Belum ada unit'}</div></div>`}).join('')+`<p class="mut">Ketuk nomor unit untuk menghapusnya.</p>`}
+function addL(){const n=$('#ln').value.trim();if(!n)return toast('Nama perumahan tidak boleh kosong');if(!D.l.includes(n))D.l.push(n);save();vUni()}
+function delL(i){if(confirm('Hapus perumahan ini beserta semua unitnya?')){const n=D.l[i];D.l.splice(i,1);D.u=D.u.filter(u=>u.l!==n);save();vUni()}}
+function addU(){const l=$('#lp').value,ns=$('#un').value.split(',').map(x=>x.trim()).filter(Boolean);if(!l)return toast('Tambahkan perumahan dulu');if(!ns.length)return toast('Isi nomor unit');ns.forEach(n=>{if(!D.u.some(u=>u.l===l&&u.n===n))D.u.push({id:uid(),n,l})});save();vUni();toast(ns.length+' unit ditambahkan')}
+function delU(id){D.u=D.u.filter(u=>u.id!==id);save();vUni()}
+
+/* LAPORAN */
+function keys(){return mode==='minggu'?[key()]:Object.keys(D.a).filter(k=>k.slice(0,7)===bulan)}
+function vLap(){
+ const ks=keys(),per={},un={},fot=[];let T={h:0,j:0,k:0,g:0,l:0};
+ D.w.forEach(w=>{per[w.id]={w,h:0,j:0,up:0,le:0,k:0,g:0}});
+ ks.forEach(k=>D.w.forEach(w=>{const r=D.a[k]&&D.a[k][w.id];if(!r)return;const c=calc(r,w),p=per[w.id];['h','j','up','le','k','g'].forEach(f=>p[f]+=c[f]);
+  r.d.forEach((x,i)=>{const nm=x.u||r.u||'(tanpa unit)';const b=(+x.s||0)*w.upah+(+x.ot||0)*tarif(w);const q=un[nm]=un[nm]||{h:0,j:0,b:0};q.h+=+x.s||0;q.j+=+x.ot||0;q.b+=b;[x.in,x.out].forEach(pid=>{if(pid&&D.p[pid])fot.push(pid)})})}));
+ Object.values(per).forEach(p=>{T.h+=p.h;T.j+=p.j;T.k+=p.k;T.g+=p.g;T.l+=p.le});
+ const end=new Date(wk);end.setDate(end.getDate()+5),pr=mode==='minggu'?fd(wk)+' – '+fd(end):new Date(bulan+'-01T00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+ const mx=Math.max(1,...Object.values(un).map(u=>u.b));
+ $('#m').innerHTML=`<h1>Laporan pimpinan</h1><div class="card noprint"><div class="row"><select onchange="mode=this.value;vLap()"><option value="minggu" ${mode==='minggu'?'selected':''}>Per minggu</option><option value="bulan" ${mode==='bulan'?'selected':''}>Per bulan</option></select>${mode==='minggu'?`<button class="gh" onclick="sw(-7)">‹</button><button class="gh" onclick="sw(7)">›</button>`:`<input type="month" value="${bulan}" onchange="bulan=this.value;vLap()">`}</div></div>
+ <div class="card"><div class="b" style="font-size:18px">${esc(D.proj||'Laporan Absensi & Gaji Tukang')}</div><div class="mut">Periode: ${pr}</div></div>
+ <div class="cards"><div class="card"><div class="mut">Pekerja</div><div class="v">${D.w.length}</div></div><div class="card"><div class="mut">Hari kerja</div><div class="v">${T.h}</div></div><div class="card"><div class="mut">Jam lembur</div><div class="v">${T.j}</div></div><div class="card"><div class="mut">Kasbon</div><div class="v">${rp(T.k)}</div></div></div>
+ <div class="card" style="margin-top:10px"><div class="mut">Total gaji dibayarkan</div><div class="v" style="font-size:28px;color:var(--ac)">${rp(T.g)}</div><div class="mut">termasuk lembur ${rp(T.l)}, sudah dipotong kasbon</div></div>
+ <h2>Rekap per pekerja</h2><div class="card tw"><table><tr><th>Nama</th><th>Hari</th><th>Lembur</th><th>Kasbon</th><th>Gaji</th></tr>${Object.values(per).map(p=>`<tr><td>${esc(p.w.nama)}<div class="mut">${esc(p.w.jenis)}</div></td><td>${p.h}</td><td>${rp(p.le)}</td><td>${rp(p.k)}</td><td class="b">${rp(p.g)}</td></tr>`).join('')||'<tr><td>Belum ada data</td></tr>'}</table></div>
+ <h2>Biaya tenaga kerja per unit</h2><div class="card">${Object.entries(un).filter(([,u])=>u.b>0).map(([n,u])=>`<div style="margin-bottom:10px"><div class="row"><span>${esc(n)}</span><span class="r b">${rp(u.b)}</span></div><div class="mut">${u.h} hari · ${u.j} jam lembur</div><div class="bar" style="width:${u.b/mx*100}%"></div></div>`).join('')||'<span class="mut">Belum ada data</span>'}</div>
+ <h2>Bukti kehadiran (${fot.length})</h2><div class="gal">${fot.map(p=>`<img src="${D.p[p].img}" onclick="big('${p}')">`).join('')}</div>
+ <div class="noprint" style="margin-top:14px;display:grid;gap:8px"><button class="ac" onclick="window.print()">Cetak / Simpan PDF</button><button class="gh" onclick="cp()">Salin ringkasan untuk WhatsApp</button></div>
+ <div class="card" style="margin-top:14px;display:flex;justify-content:space-around;text-align:center"><div style="padding-top:50px">Admin</div><div style="padding-top:50px">Pimpinan</div></div>`;
+ window._sum=`*Laporan ${D.proj||'Absensi Tukang'}*\nPeriode: ${pr}\nHari kerja: ${T.h}\nJam lembur: ${T.j}\nKasbon: ${rp(T.k)}\nTotal gaji: ${rp(T.g)}\n`+Object.values(per).filter(p=>p.h).map(p=>`- ${p.w.nama}: ${p.h} hari, ${rp(p.g)}`).join('\n')}
+function cp(){try{navigator.clipboard.writeText(window._sum).then(()=>toast('Tersalin'),()=>toast('Gagal menyalin'))}catch(e){toast('Gagal menyalin')}}
+go('abs');
+</script></body></html>
