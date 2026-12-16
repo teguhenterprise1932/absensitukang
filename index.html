@@ -3,7 +3,7 @@
 <title>Absensi & Gaji Tukang</title>
 <meta name="claude:search" content="Aplikasi absensi dan penggajian tukang proyek bangunan. Input hadir Senin sampai Sabtu, lembur, kasbon, unit yang dikerjakan, foto bukti dari kamera dengan watermark waktu dan GPS, serta laporan mingguan atau bulanan untuk pimpinan. Tampilan mobile berwarna oranye dan biru tua.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Absensi">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="Absensi">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f1ec;--card:#fff;--ink:#14213d;--mut:#666d7a;--line:#dedad1;--ac:#e8590c;--acd:#b8440a;--ok:#2b8a3e;--warn:#c92a2a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
@@ -158,9 +158,17 @@ function vLap(){
  <h2>Rekap per pekerja</h2><div class="card tw"><table><tr><th>Nama</th><th>Hari</th><th>Lembur</th><th>Kasbon</th><th>Gaji</th></tr>${Object.values(per).map(p=>`<tr><td>${esc(p.w.nama)}<div class="mut">${esc(p.w.jenis)}</div></td><td>${p.h}</td><td>${rp(p.le)}</td><td>${rp(p.k)}</td><td class="b">${rp(p.g)}</td></tr>`).join('')||'<tr><td>Belum ada data</td></tr>'}</table></div>
  <h2>Biaya tenaga kerja per unit</h2><div class="card">${Object.entries(un).filter(([,u])=>u.b>0).map(([n,u])=>`<div style="margin-bottom:10px"><div class="row"><span>${esc(n)}</span><span class="r b">${rp(u.b)}</span></div><div class="mut">${u.h} hari · ${u.j} jam lembur</div><div class="bar" style="width:${u.b/mx*100}%"></div></div>`).join('')||'<span class="mut">Belum ada data</span>'}</div>
  <h2>Bukti kehadiran (${fot.length})</h2><div class="gal">${fot.map(p=>`<img src="${D.p[p].img}" onclick="big('${p}')">`).join('')}</div>
- <div class="noprint" style="margin-top:14px;display:grid;gap:8px"><button class="ac" onclick="window.print()">Cetak / Simpan PDF</button><button class="gh" onclick="cp()">Salin ringkasan untuk WhatsApp</button></div>
+ <div class="noprint" style="margin-top:14px;display:grid;gap:8px"><button class="ac" onclick="window.print()">Cetak / Simpan PDF</button><button class="gh" onclick="cp()">Salin ringkasan untuk WhatsApp</button></div><div class="card noprint" style="margin-top:14px"><div class="b">Cadangan data</div><div class="mut">Simpan cadangan secara berkala, atau pindahkan data antar HP.</div><div class="row" style="margin-top:8px"><button class="gh" onclick="cpAll()">Salin semua data</button><button class="gh" onclick="dlAll()">Simpan file</button></div><textarea id="rs" rows="3" placeholder="Tempel data cadangan di sini" style="width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit"></textarea><button class="ac" style="width:100%;margin-top:8px" onclick="restore($('#rs').value)">Pulihkan dari teks</button><div class="mut" style="margin-top:10px">Atau pilih file cadangan:</div><input type="file" accept=".json,.txt" onchange="rsFile(this)"></div>
  <div class="card" style="margin-top:14px;display:flex;justify-content:space-around;text-align:center"><div style="padding-top:50px">Admin</div><div style="padding-top:50px">Pimpinan</div></div>`;
  window._sum=`*Laporan ${D.proj||'Absensi Tukang'}*\nPeriode: ${pr}\nHari kerja: ${T.h}\nJam lembur: ${T.j}\nKasbon: ${rp(T.k)}\nTotal gaji: ${rp(T.g)}\n`+Object.values(per).filter(p=>p.h).map(p=>`- ${p.w.nama}: ${p.h} hari, ${rp(p.g)}`).join('\n')}
 function cp(){try{navigator.clipboard.writeText(window._sum).then(()=>toast('Tersalin'),()=>toast('Gagal menyalin'))}catch(e){toast('Gagal menyalin')}}
+
+function cpAll(){try{navigator.clipboard.writeText(JSON.stringify(D)).then(()=>toast('Semua data tersalin'),()=>toast('Gagal menyalin'))}catch(e){toast('Gagal menyalin')}}
+function dlAll(){try{const u=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='cadangan-absensi-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Gagal menyimpan file')}}
+function rsFile(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(r.result);r.readAsText(f)}
+function restore(t){let x;try{x=JSON.parse(t)}catch(e){return toast('Data tidak valid')}
+ if(!x||!Array.isArray(x.w)||typeof x.a!=='object')return toast('Ini bukan data cadangan absensi');
+ if(!confirm('Data di HP ini akan diganti dengan data cadangan. Lanjutkan?'))return;
+ D=Object.assign({w:[],u:[],a:{},p:{},proj:'',l:D.l},x);save();toast('Data berhasil dipulihkan');go('abs')}
 go('abs');
 </script></body></html>
